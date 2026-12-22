@@ -46,6 +46,17 @@ A full-stack IT support ticket management application built with Django and Djan
 - Update ticket status
 - Manage ticket categories
 
+## Screenshots
+
+### Dashboard
+![Ticket dashboard showing sample support tickets](screenshots/MainDash.png)
+
+### Ticket Details
+![Ticket details with status and comments](screenshots/TicketCreation.png)
+
+### Admin Response
+![Admin view of the ticket](screenshots/AdminRes.png)
+
 ## Getting Started
 
 ### 1. Prerequisites
