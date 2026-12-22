@@ -1,0 +1,44 @@
+{% load static web_i18n %}
+<!doctype html>
+<html lang="{{ request.LANGUAGE_CODE }}" dir="{% if request.LANGUAGE_CODE == 'fa' %}rtl{% else %}ltr{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% tr "Support Desk" %}{% endblock %} · {% tr "Support Desk" %}</title>
+  <link rel="stylesheet" href="{% static 'web/styles.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{% if user.is_authenticated %}{% url 'web:dashboard' %}{% else %}{% url 'web:login' %}{% endif %}">
+      <span class="brand-mark">S</span> {% tr "Support Desk" %}
+    </a>
+    <form method="post" action="{% url 'set_language' %}" class="language-switch">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" name="language" value="en" aria-pressed="{% if request.LANGUAGE_CODE == 'fa' %}false{% else %}true{% endif %}">EN</button>
+      <button type="submit" name="language" value="fa" aria-pressed="{% if request.LANGUAGE_CODE == 'fa' %}true{% else %}false{% endif %}">FA</button>
+    </form>
+    {% if user.is_authenticated %}
+      <nav class="nav">
+        <a href="{% url 'web:dashboard' %}">{% tr "Tickets" %}</a>
+        {% if user.role == 'CUSTOMER' %}<a href="{% url 'web:ticket-create' %}">{% tr "New ticket" %}</a>{% endif %}
+        {% if user.role == 'ADMIN' %}<a href="{% url 'web:category-management' %}">{% tr "Manage categories" %}</a>{% endif %}
+        <span class="user-chip">{{ user.get_full_name|default:user.username }} · {% tr user.get_role_display %}</span>
+        <form method="post" action="{% url 'web:logout' %}">
+          {% csrf_token %}
+          <button class="button button-quiet" type="submit">{% tr "Log out" %}</button>
+        </form>
+      </nav>
+    {% endif %}
+  </header>
+  <main class="page">
+    {% if messages %}
+      <div class="messages">
+        {% for message in messages %}<div class="alert {{ message.tags }}">{% tr message %}</div>{% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">{% tr "Support Desk" %} <span>·</span> {% tr "Simple, helpful support." %}</footer>
+</body>
+</html>

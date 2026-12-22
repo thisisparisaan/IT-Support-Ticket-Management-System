@@ -1,0 +1,28 @@
+{% extends 'web/base.html' %}
+{% load web_i18n %}
+{% block title %}{% tr "New ticket" %}{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'web:dashboard' %}">← {% tr "Back to tickets" %}</a>
+<section class="form-page">
+  <div class="form-heading"><span class="eyebrow">{% tr "NEW SUPPORT REQUEST" %}</span><h1>{% tr "Tell us what’s going on." %}</h1><p class="muted">{% tr "Give us a few details so the right person can help." %}</p></div>
+  <form method="post" class="card form-card form-stack">
+    {% csrf_token %}
+    {% for field in form %}
+      <label for="{{ field.id_for_label }}">{% tr field.label %}</label>
+      {% if field.name == 'category' or field.name == 'priority' %}
+        <select name="{{ field.html_name }}" id="{{ field.id_for_label }}">
+          {% for value, label in field.field.choices %}
+            <option value="{{ value }}" {% if value|stringformat:"s" == field.value|stringformat:"s" %}selected{% endif %}>{% tr label %}</option>
+          {% endfor %}
+        </select>
+      {% else %}
+        {{ field }}
+      {% endif %}
+      {% if field.help_text %}<small class="muted">{% tr field.help_text %}</small>{% endif %}
+      {% for error in field.errors %}<small class="field-error">{% tr error %}</small>{% endfor %}
+    {% endfor %}
+    {% for error in form.non_field_errors %}<small class="field-error">{% tr error %}</small>{% endfor %}
+    <div class="form-actions"><a class="button button-secondary" href="{% url 'web:dashboard' %}">{% tr "Cancel" %}</a><button class="button button-primary" type="submit">{% tr "Submit ticket" %}</button></div>
+  </form>
+</section>
+{% endblock %}

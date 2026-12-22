@@ -1,0 +1,29 @@
+{% extends 'web/base.html' %}
+{% load static web_i18n %}
+{% block title %}{% tr "Create account" %}{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-intro">
+    <span class="eyebrow">{% tr "YOUR SUPPORT STARTS HERE" %}</span>
+    <h1>{% tr "Get help" %}<br><span>{% tr "without the hassle." %}</span></h1>
+    <p>{% tr "Create an account to submit an issue and follow the conversation through to resolution." %}</p>
+    <div class="auth-visual"><img src="{% static 'web/support-hero.svg' %}" alt="" aria-hidden="true"></div>
+  </div>
+  <div class="card auth-card">
+    <span class="eyebrow">{% tr "GET STARTED" %}</span>
+    <h2>{% tr "Create account" %}</h2>
+    <p class="muted">{% tr "All fields are required except first and last name." %}</p>
+    <form method="post" class="form-stack">
+      {% csrf_token %}
+      {% for field in form %}
+        <label for="{{ field.id_for_label }}">{% tr field.label %}</label>
+        {{ field }}
+        {% for error in field.errors %}<small class="field-error">{% tr error %}</small>{% endfor %}
+      {% endfor %}
+      {% for error in form.non_field_errors %}<small class="field-error">{% tr error %}</small>{% endfor %}
+      <button class="button button-primary button-wide" type="submit">{% tr "Create account" %}</button>
+    </form>
+    <p class="auth-switch">{% tr "Already registered?" %} <a href="{% url 'web:login' %}">{% tr "Sign in" %}</a></p>
+  </div>
+</section>
+{% endblock %}

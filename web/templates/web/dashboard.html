@@ -1,0 +1,45 @@
+{% extends 'web/base.html' %}
+{% load static web_i18n %}
+{% block title %}{% tr "Your tickets" %}{% endblock %}
+{% block content %}
+<section class="page-heading dashboard-hero">
+  <div class="dashboard-welcome">
+    <span class="eyebrow">{% tr user.role %} {% tr "WORKSPACE" %}</span>
+    <h1>{% if user.role == 'CUSTOMER' %}{% tr "Your support tickets" %}{% elif user.role == 'EXPERT' %}{% tr "Assigned to you" %}{% else %}{% tr "All support tickets" %}{% endif %}</h1>
+    <p class="muted">{% if user.role == 'CUSTOMER' %}{% tr "Follow your requests and get updates from the support team." %}{% elif user.role == 'EXPERT' %}{% tr "Review and update the tickets assigned to you." %}{% else %}{% tr "Monitor requests and assign them to your experts." %}{% endif %}</p>
+    {% if user.role == 'CUSTOMER' %}
+      <a class="button button-primary" href="{% url 'web:ticket-create' %}">{% tr "＋ New ticket" %}</a>
+    {% endif %}
+  </div>
+  <div class="dashboard-illustration"><img src="{% static 'web/support-hero.svg' %}" alt="" aria-hidden="true"></div>
+</section>
+<section class="stats-row">
+  <div class="stat-card"><span>{% tr "Visible tickets" %}</span><strong>{{ ticket_count }}</strong></div>
+  <div class="stat-card"><span>{% tr "Active tickets" %}</span><strong>{{ open_count }}</strong></div>
+  <div class="stat-card"><span>{% tr "Your role" %}</span><strong class="stat-role">{% tr user.get_role_display %}</strong></div>
+</section>
+<section class="card ticket-panel">
+  <div class="panel-heading"><div><h2>{% tr "Recent tickets" %}</h2><p class="muted">{% tr "Your latest support activity" %}</p></div></div>
+  {% if tickets %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>{% tr "Ticket" %}</th><th>{% tr "Category" %}</th><th>{% tr "Status" %}</th><th>{% tr "Priority" %}</th><th>{% if user.role == 'CUSTOMER' %}{% tr "Assigned expert" %}{% else %}{% tr "Customer" %}{% endif %}</th><th>{% tr "Created" %}</th></tr></thead>
+        <tbody>
+          {% for ticket in tickets %}
+            <tr>
+              <td><a class="ticket-title" href="{% url 'web:ticket-detail' ticket_id=ticket.id %}">{{ ticket.title }}<small>#{{ ticket.id|slice:":8" }}</small></a></td>
+              <td>{% tr ticket.category.name %}</td>
+              <td><span class="badge status-{{ ticket.status|lower }}">{% tr ticket.get_status_display %}</span></td>
+              <td><span class="priority priority-{{ ticket.priority|lower }}">{% tr ticket.get_priority_display %}</span></td>
+              <td>{% if user.role == 'CUSTOMER' %}{% if ticket.assigned_to %}{{ ticket.assigned_to }}{% else %}{% tr "Not assigned" %}{% endif %}{% else %}{{ ticket.customer.get_full_name|default:ticket.customer.username }}{% endif %}</td>
+              <td>{{ ticket.created_at|date:"M j, Y" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state"><div class="empty-icon">✳</div><h3>{% tr "No tickets yet" %}</h3><p class="muted">{% if user.role == 'CUSTOMER' %}{% tr "When you need help, create a ticket and it will appear here." %}{% elif user.role == 'EXPERT' %}{% tr "Tickets assigned to you will appear here." %}{% else %}{% tr "New support requests will appear here." %}{% endif %}</p>{% if user.role == 'CUSTOMER' %}<a class="button button-primary" href="{% url 'web:ticket-create' %}">{% tr "Create your first ticket" %}</a>{% endif %}</div>
+  {% endif %}
+</section>
+{% endblock %}

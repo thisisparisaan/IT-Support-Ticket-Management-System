@@ -1,0 +1,51 @@
+{% extends 'web/base.html' %}
+{% load web_i18n %}
+{% block title %}{{ ticket.title }}{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'web:dashboard' %}">← {% tr "Back to tickets" %}</a>
+<section class="detail-heading">
+  <div><span class="eyebrow">{% tr "TICKET" %} · {{ ticket.id|slice:":8" }}</span><h1>{{ ticket.title }}</h1><p class="muted">{% tr "Created" %} {{ ticket.created_at|date:"M j, Y · g:i a" }} {% tr "by" %} {{ ticket.customer.get_full_name|default:ticket.customer.username }}</p></div>
+  <span class="badge status-{{ ticket.status|lower }}">{% tr ticket.get_status_display %}</span>
+</section>
+<div class="detail-grid">
+  <div class="main-column">
+    <section class="card description-card"><div class="section-title"><span class="section-icon">✳</span><h2>{% tr "Issue details" %}</h2></div><p class="description">{{ ticket.description|linebreaksbr }}</p><div class="metadata"><span><small>{% tr "Category" %}</small>{% tr ticket.category.name %}</span><span><small>{% tr "Priority" %}</small><b class="priority priority-{{ ticket.priority|lower }}">{% tr ticket.get_priority_display %}</b></span><span><small>{% tr "Assigned to" %}</small>{% if ticket.assigned_to %}{{ ticket.assigned_to }}{% else %}{% tr "Not assigned" %}{% endif %}</span></div></section>
+    <section class="card conversation">
+      <div class="section-title"><span class="section-icon">☷</span><div><h2>{% tr "Conversation" %}</h2><p class="muted">{{ comments|length }} {% if comments|length == 1 %}{% tr "message" %}{% else %}{% tr "messages" %}{% endif %}</p></div></div>
+      {% for comment in comments %}
+        <article class="comment"><div class="avatar">{{ comment.author.username|first|upper }}</div><div class="comment-content"><div class="comment-meta"><strong>{{ comment.author.get_full_name|default:comment.author.username }}</strong><span class="role-label">{% tr comment.author.get_role_display %}</span><time>{{ comment.created_at|date:"M j, Y · g:i a" }}</time></div><p>{{ comment.body|linebreaksbr }}</p></div></article>
+      {% empty %}
+        <p class="muted empty-conversation">{% tr "No replies yet. Add a message to start the conversation." %}</p>
+      {% endfor %}
+      <form method="post" class="comment-form">
+        {% csrf_token %}
+        <label class="sr-only" for="{{ comment_form.body.id_for_label }}">{% tr "Your reply" %}</label>
+        <textarea id="{{ comment_form.body.id_for_label }}" name="{{ comment_form.body.html_name }}" rows="3" placeholder="{% tr 'Write a reply...' %}" required>{{ comment_form.body.value|default_if_none:"" }}</textarea>
+        {% for error in comment_form.body.errors %}<small class="field-error">{% tr error %}</small>{% endfor %}
+        <div class="comment-submit"><button type="submit" class="button button-primary">{% tr "Send reply" %}</button></div>
+      </form>
+    </section>
+  </div>
+  <aside class="card side-card">
+    <div class="section-title"><span class="section-icon">◷</span><h2>{% tr "Ticket details" %}</h2></div>
+    <div class="side-facts"><span>{% tr "Status" %}</span><strong>{% tr ticket.get_status_display %}</strong><span>{% tr "Priority" %}</span><strong>{% tr ticket.get_priority_display %}</strong><span>{% tr "Last updated" %}</span><strong>{{ ticket.updated_at|date:"M j, Y" }}</strong></div>
+    {% if status_form %}
+      <form method="post" action="{% url 'web:ticket-status' ticket_id=ticket.id %}" class="form-stack compact-form">
+        {% csrf_token %}<label for="{{ status_form.status.id_for_label }}">{% tr "Update status" %}</label>
+        <select name="status" id="{{ status_form.status.id_for_label }}">
+          {% for value, label in status_form.status.field.choices %}
+            <option value="{{ value }}" {% if value == status_form.status.value %}selected{% endif %}>{% tr label %}</option>
+          {% endfor %}
+        </select>
+        <button class="button button-secondary button-wide" type="submit">{% tr "Save status" %}</button>
+      </form>
+    {% endif %}
+    {% if assignment_form %}
+      <form method="post" action="{% url 'web:ticket-assign' ticket_id=ticket.id %}" class="form-stack compact-form">
+        {% csrf_token %}<label for="{{ assignment_form.assigned_to.id_for_label }}">{% tr "Assign expert" %}</label>{{ assignment_form.assigned_to }}
+        <button class="button button-secondary button-wide" type="submit">{% tr "Save assignment" %}</button>
+      </form>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

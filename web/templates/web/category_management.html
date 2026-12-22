@@ -1,0 +1,55 @@
+{% extends 'web/base.html' %}
+{% load web_i18n %}
+{% block title %}{% tr "Manage categories" %}{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'web:dashboard' %}">← {% tr "Back to tickets" %}</a>
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">{% tr "ADMIN WORKSPACE" %}</span>
+    <h1>{% tr "Manage ticket categories" %}</h1>
+    <p class="muted">{% tr "Delete unused categories or deactivate categories while keeping ticket history." %}</p>
+  </div>
+</section>
+<section class="card ticket-panel">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>{% tr "Category" %}</th><th>{% tr "Tickets" %}</th><th>{% tr "Status" %}</th><th>{% tr "Actions" %}</th></tr>
+      </thead>
+      <tbody>
+        {% for category in categories %}
+          <tr>
+            <td>{{ category.name }}{% if category.description %}<br><small class="muted">{{ category.description }}</small>{% endif %}</td>
+            <td>{{ category.ticket_count }}</td>
+            <td>{% if category.is_active %}{% tr "Active" %}{% else %}{% tr "Inactive" %}{% endif %}</td>
+            <td>
+              <div class="category-actions">
+                <form method="post" action="{% url 'web:category-status' category_id=category.id %}">
+                  {% csrf_token %}
+                  {% if category.is_active %}
+                    <input type="hidden" name="is_active" value="false">
+                    <button class="button button-secondary" type="submit">{% tr "Deactivate" %}</button>
+                  {% else %}
+                    <input type="hidden" name="is_active" value="true">
+                    <button class="button button-secondary" type="submit">{% tr "Activate" %}</button>
+                  {% endif %}
+                </form>
+                {% if category.ticket_count == 0 %}
+                  <form method="post" action="{% url 'web:category-delete' category_id=category.id %}">
+                    {% csrf_token %}
+                    <button class="button button-danger" type="submit">{% tr "Delete" %}</button>
+                  </form>
+                {% else %}
+                  <small class="muted">{% tr "In use; deactivate to hide from customers." %}</small>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4">{% tr "No categories found." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
